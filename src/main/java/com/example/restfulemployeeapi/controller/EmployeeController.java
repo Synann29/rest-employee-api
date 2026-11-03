@@ -23,6 +23,13 @@ public class EmployeeController {
         return service.getAll();
     }
 
+    @GetMapping("/search")
+    public List<EmployeeResponse> searchEmployeesByName(
+            @RequestParam("name") String name
+    ) {
+        return service.searchEmployeesByName(name);
+    }
+
     @GetMapping("/{id}")
     public EmployeeResponse getEmployeeById(@PathVariable Integer id) {
         return service.getEmployeeById(id);
@@ -50,5 +57,4 @@ public class EmployeeController {
     }
 
 }
-
 

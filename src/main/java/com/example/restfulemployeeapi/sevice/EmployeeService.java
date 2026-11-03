@@ -12,6 +12,8 @@ public interface EmployeeService {
 
     List<EmployeeResponse> getAll();
 
+    List<EmployeeResponse> searchEmployeesByName(String name);
+
     EmployeeResponse getEmployeeById(Integer id);
 
     EmployeeResponse createEmployee(CreateEmployeeRequest employeeRequest);
@@ -21,4 +23,3 @@ public interface EmployeeService {
     void deleteEmployeeById(Integer id);
 
 }
-

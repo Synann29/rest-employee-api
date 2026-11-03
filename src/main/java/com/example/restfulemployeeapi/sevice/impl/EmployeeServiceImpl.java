@@ -33,6 +33,20 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    public List<EmployeeResponse> searchEmployeesByName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name search value is required");
+        }
+
+        String searchTerm = name.trim();
+        return repository.getEmployees()
+                .stream()
+                .filter(employee -> employee.getName().toLowerCase().contains(searchTerm.toLowerCase()))
+                .map(employeeMapper::toResponse)
+                .toList();
+    }
+
+    @Override
     public EmployeeResponse getEmployeeById(Integer id) {
         return repository.getEmployees()
                 .stream()
