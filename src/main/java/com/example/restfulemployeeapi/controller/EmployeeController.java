@@ -20,27 +20,35 @@ public class EmployeeController {
 
     @GetMapping
     public List<EmployeeResponse> getAllEmployees() {
-        return service.getAll();
+        return service.
+
+                getAll();
     }
 
     @GetMapping("/search")
     public List<EmployeeResponse> searchEmployeesByName(
-            @RequestParam("name") String name
+            @RequestParam String name
     ) {
-        return service.searchEmployeesByName(name);
+        return service.findEmployeesByName(name);
     }
 
+
     @GetMapping("/{id}")
-    public EmployeeResponse getEmployeeById(@PathVariable Integer id) {
+    public EmployeeResponse getEmployeeById(
+            @PathVariable Integer id)
+    {
         return service.getEmployeeById(id);
     }
 
+
     @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public EmployeeResponse createEmployee(
             @Valid @RequestBody CreateEmployeeRequest createRequest
     ) {
         return service.createEmployee(createRequest);
     }
+
 
     @PatchMapping("/{id}")
     public EmployeeResponse updateEmployee(
@@ -50,9 +58,12 @@ public class EmployeeController {
         return service.updateEmployeeId(id, updateRequest);
     }
 
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteEmployee(@PathVariable Integer id) {
+    public void deleteEmployeeById(
+            @PathVariable Integer id)
+    {
         service.deleteEmployeeById(id);
     }
 

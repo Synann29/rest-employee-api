@@ -15,130 +15,113 @@ import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.util.List;
 
-@Service
-@RequiredArgsConstructor
+@Service        // configure this class -> Service Bean
+@RequiredArgsConstructor    // used to inject bean vai constructor-based
 public class EmployeeServiceImpl implements EmployeeService {
 
-    private final EmployeeRepository repository;
-    private final EmployeeMapper employeeMapper;
+    // inject vai constructor-based
+    private final EmployeeRepository repository;    // EmployeeService can process unless inject EmployeeRepository
+    private final EmployeeMapper mapper;    // inject EmployeeMapper bean
 
-    private static int nextId = 3;
 
     @Override
     public List<EmployeeResponse> getAll() {
-        return repository.getEmployees()
+        List<Employee> employees = repository.findAll();
+        return employees
                 .stream()
-                .map(employeeMapper::toResponse)
+                .map(mapper::toResponse)
                 .toList();
     }
+
 
     @Override
-    public List<EmployeeResponse> searchEmployeesByName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name search value is required");
-        }
+    public List<EmployeeResponse> findEmployeesByName(String name) {
 
-        String searchTerm = name.trim();
-        return repository.getEmployees()
-                .stream()
-                .filter(employee -> employee.getName().toLowerCase().contains(searchTerm.toLowerCase()))
-                .map(employeeMapper::toResponse)
+        List<Employee> employees = repository
+                .findAllByNameContainingIgnoreCase(name);
+
+        return employees.stream()
+                .map(mapper::toResponse)
                 .toList();
     }
+
 
     @Override
     public EmployeeResponse getEmployeeById(Integer id) {
-        return repository.getEmployees()
-                .stream()
-                .filter(emp -> emp.getId().equals(id))
-                .findFirst()
-                .map(employeeMapper::toResponse)
+
+        Employee foundEmployee = repository.findById(id)
                 .orElseThrow(
                         () -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,
-                                "Employee with id: %d not found".formatted(id)
+                                "Employee has not been found"
                         )
                 );
+
+        return mapper.toResponse(foundEmployee);
     }
 
     @Override
     public EmployeeResponse createEmployee(CreateEmployeeRequest employeeRequest) {
 
-        if (checkIfEmailExists(employeeRequest.email())) {
+        if(repository.existsByEmailIgnoreCase(employeeRequest.email())){
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Email already exists"
+                    "Email is already Exist"
             );
         }
 
-        Employee employee = employeeMapper.fromCreateEmployeeRequest(employeeRequest);
-        employee.setId(nextId++);
+        Employee employee = mapper.fromCreateEmployeeRequest(employeeRequest);
         employee.setIsActive(Boolean.TRUE);
 
-        repository.getEmployees().add(employee);
+        repository.save(employee);
 
-        return employeeMapper.toResponse(employee);
+        return mapper.toResponse(employee);
     }
 
-    @Override
-    public EmployeeResponse updateEmployeeId(Integer id, UpdateEmployeeRequest employeeRequest) {
-        Employee existingEmployee = repository.getEmployees()
-                .stream()
-                .filter(emp -> emp.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Employee with id: %d not found".formatted(id)
-                ));
 
-        if (employeeRequest.email() != null && !employeeRequest.email().equals(existingEmployee.getEmail())
-                && checkIfEmailExists(employeeRequest.email(), id)) {
+    @Override
+    public EmployeeResponse updateEmployeeId(Integer id, UpdateEmployeeRequest updateRequest) {
+
+        Employee employee = repository.findById(id)
+                .orElseThrow(
+                        () -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Employee has not been found"
+                        )
+                );
+
+        if (updateRequest.email() != null && repository.existsByEmailIgnoreCaseAndIdNot(updateRequest.email(), id)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Email already exists"
+                    "Email is already exist"
             );
         }
 
-        if (employeeRequest.name() != null) {
-            existingEmployee.setName(employeeRequest.name());
-        }
-        if (employeeRequest.email() != null) {
-            existingEmployee.setEmail(employeeRequest.email());
-        }
-        if (employeeRequest.salary() != null) {
-            existingEmployee.setSalary(new BigDecimal(employeeRequest.salary()));
-        }
-        if (employeeRequest.hireDate() != null) {
-            existingEmployee.setHireDate(employeeRequest.hireDate());
-        }
+        mapper.updateEntity(employee, updateRequest);
 
-        return employeeMapper.toResponse(existingEmployee);
+        Employee updatedEmployee = repository.save(employee);
+
+        return mapper.toResponse(updatedEmployee);
     }
+
 
     @Override
     public void deleteEmployeeById(Integer id) {
-        Employee employee = repository.getEmployees()
-                .stream()
-                .filter(emp -> emp.getId().equals(id))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Employee with id: %d not found".formatted(id)
-                ));
 
-        repository.getEmployees().remove(employee);
-    }
+        if(!repository.existsById(id)){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Employee has not been found"
+            );
+        }
 
-    private boolean checkIfEmailExists(String email) {
-        return repository.getEmployees()
-                .stream()
-                .anyMatch(emp -> emp.getEmail().equalsIgnoreCase(email));
-    }
-
-    private boolean checkIfEmailExists(String email, Integer excludedEmployeeId) {
-        return repository.getEmployees()
-                .stream()
-                .anyMatch(emp -> !emp.getId().equals(excludedEmployeeId)
-                        && emp.getEmail().equalsIgnoreCase(email));
+        repository.deleteById(id);
     }
 }
+
+// service can process unless inject repository bean
+// service handle business-logic
+// business logic can process unless have data that inject from repository
+
+// employees in EmployeeRepository = field
+// mark @Getter we can use getEmployees() in EmployeeService
