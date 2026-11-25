@@ -7,7 +7,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class RestfulEmployeeApiApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(RestfulEmployeeApiApplication.class, args);
+        SpringApplication.run(
+                RestfulEmployeeApiApplication.class,
+                args
+        );
     }
-
 }

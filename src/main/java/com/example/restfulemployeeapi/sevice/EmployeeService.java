@@ -1,32 +1,30 @@
 package com.example.restfulemployeeapi.sevice;
 
-import com.example.restfulemployeeapi.dto.CreateEmployeeRequest;
-import com.example.restfulemployeeapi.dto.EmployeeResponse;
-import com.example.restfulemployeeapi.dto.UpdateEmployeeRequest;
+import com.example.restfulemployeeapi.dto.employee.CreateEmployeeRequest;
+import com.example.restfulemployeeapi.dto.employee.EmployeeResponse;
+import com.example.restfulemployeeapi.dto.employee.TransferEmployeeRequest;
+import com.example.restfulemployeeapi.dto.employee.UpdateEmployeeRequest;
+import com.example.restfulemployeeapi.utils.PageResponse;
 
 import java.util.List;
 
 public interface EmployeeService {
 
-    // CRUD : Create , Read , Update , Delete
+    PageResponse<EmployeeResponse> getAllWithPage(int page, int size);
 
-    // when call getAll() -> return List of EmployeeResponse (dto)
-    List<EmployeeResponse> getAll();
+    EmployeeResponse getEmployeeById(String id);
 
-    List<EmployeeResponse> findEmployeesByName(String name);
+    List<EmployeeResponse> findEmployeesByKeyword(String keyword);
 
-    EmployeeResponse getEmployeeById(Integer id);
-
-    // to create employee -> client submit json data -> create dto(CreateEmployeeRequest) to handle data
     EmployeeResponse createEmployee(CreateEmployeeRequest employeeRequest);
 
-    EmployeeResponse updateEmployeeId(Integer id, UpdateEmployeeRequest employeeRequest);
+    List<EmployeeResponse> bulkCreate(List<CreateEmployeeRequest> createRequest);
 
-    void deleteEmployeeById(Integer id);
+    EmployeeResponse updateEmployeeId(String id, UpdateEmployeeRequest updateRequest);
 
+    void deleteEmployeeById(String id);
 
+    void updateEmployeeStatus(String id, Boolean status);
+
+    EmployeeResponse transferEmployee(String employeeId, TransferEmployeeRequest request);
 }
-
-// service = write business logic
-// EmployeeService = declare abstract method focus on CRUD operation
-// we do not put @Service because we don't write business logic in this interface

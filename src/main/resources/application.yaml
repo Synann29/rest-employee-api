@@ -7,10 +7,16 @@ spring:
     password: employee_password
   jpa:
     hibernate:
-      ddl-auto: create-drop
-      # ddl-auto: update
+      ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
 
 server:
   port: 8888
 
+logging:
+  level:
+    org.hibernate.orm.boot: DEBUG
+    org.hibernate.tool.schema: DEBUG

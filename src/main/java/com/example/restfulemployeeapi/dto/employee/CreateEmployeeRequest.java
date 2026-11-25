@@ -1,7 +1,6 @@
-package com.example.restfulemployeeapi.dto;
+package com.example.restfulemployeeapi.dto.employee;
 
 import jakarta.validation.constraints.*;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
@@ -23,7 +22,10 @@ public record CreateEmployeeRequest(
 
         @NotNull(message = "Hired date is required")
         @PastOrPresent
-        LocalDate hireDate
+        LocalDate hireDate,
+
+        @NotBlank(message = "Department is required")
+        String departmentId
 
 ) {
 }

@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Getter     // get data from each fields
 @Setter     // set data to each fields
@@ -17,11 +18,9 @@ import java.time.LocalDate;
 @Table(name="employees")
 public class Employee {
 
-    private static int nextId = 3;      // generate id in order start from id = 3
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
 
     @Column(
             nullable = false
@@ -48,10 +47,22 @@ public class Employee {
 
     private Boolean isActive;
 
+    private Boolean status;
+
+    @ManyToOne
+    @JoinColumn(
+            name = "department_id",
+            referencedColumnName = "id"
+    )
+    private Department department;
+
 }
 
 // domain = java object = used to defined fields of employee
 
+
+// @JoinColumn (name = "...")   ->      put in @ManyToOne
+//
 
 
 
