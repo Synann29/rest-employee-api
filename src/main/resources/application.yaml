@@ -13,6 +13,11 @@ spring:
       hibernate:
         format_sql: true
 
+media:
+  location: /Users/chhipor/Documents/istad/istad/fullstack3rd/employee-restful-api/uploads
+  client-url: /media
+  base-url: http://localhost:8888
+
 server:
   port: 8888
 
